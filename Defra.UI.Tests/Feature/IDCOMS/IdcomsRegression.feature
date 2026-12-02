@@ -651,7 +651,7 @@ Examples:
 Scenario: Verify the Status Reason and Owner of the Suspended Record
 	When I Login to Dynamics application
 	And I open 'Suspensions' under 'Application'
-	And I open the 'SUS-1192' application
+	And I open the 'SUS-1520' application
 	Then the status is 'Open' and readonly
 	When I assign the application to myself
 	Then the Owner is 'Brindha Mathanaguru' and readonly
@@ -701,6 +701,7 @@ Scenario: Verify the Confirm Appeal message in a Suspension record
 Scenario: Verify the Appeal Outcome letter field and Letter action needed Notification for the suspended record - offline
 	When I Login to Dynamics application
 	And I open 'Suspensions' under 'Application'
+	And I Switch to 'All Suspensions'
 	And I open the 'SUS-1211' application
 	Then I See the 'Letter to be sent' value in 'nipts_appealoutcomeletter' field
 	And I See the 'Manual correspondence required: send a letter to the Pet Owner to communicate APHA's decision' notification
