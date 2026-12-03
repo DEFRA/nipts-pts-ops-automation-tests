@@ -58,6 +58,7 @@ namespace Defra.UI.Tests.HelperMethods
         public static void ContinueButton(this IWebDriver driver)
         {
             By by = By.XPath("//button[normalize-space(text())='Continue']");
+            By validationErrorBy = By.CssSelector(".govuk-error-summary, .govuk-error-message");
             var urlBeforeClick = driver.Url;
             var element = driver.WaitForElement(by, true);
 
@@ -72,17 +73,33 @@ namespace Defra.UI.Tests.HelperMethods
 
             try
             {
-                new WebDriverWait(driver, TimeSpan.FromSeconds(5)).Until(d => d.Url != urlBeforeClick);
+                new WebDriverWait(driver, TimeSpan.FromSeconds(5)).Until(d =>
+                {
+                    if (d.Url != urlBeforeClick)
+                    {
+                        return true;
+                    }
+
+                    return d.FindElements(by).Count == 0 || d.FindElements(validationErrorBy).Count > 0;
+                });
             }
             catch (WebDriverTimeoutException)
             {
-                ((IJavaScriptExecutor)driver).ExecuteScript("arguments[0].click();", driver.FindElement(by));
+                if (driver.Url == urlBeforeClick && driver.FindElements(validationErrorBy).Count == 0)
+                {
+                    var buttons = driver.FindElements(by);
+                    if (buttons.Count > 0)
+                    {
+                        ((IJavaScriptExecutor)driver).ExecuteScript("arguments[0].click();", buttons[0]);
+                    }
+                }
             }
         }
 
         public static void ParhauButton(this IWebDriver driver)
         {
             By by = By.XPath("//button[normalize-space(text())='Parhau']");
+            By validationErrorBy = By.CssSelector(".govuk-error-summary, .govuk-error-message");
             var urlBeforeClick = driver.Url;
             var element = driver.WaitForElement(by, true);
 
@@ -97,11 +114,26 @@ namespace Defra.UI.Tests.HelperMethods
 
             try
             {
-                new WebDriverWait(driver, TimeSpan.FromSeconds(5)).Until(d => d.Url != urlBeforeClick);
+                new WebDriverWait(driver, TimeSpan.FromSeconds(5)).Until(d =>
+                {
+                    if (d.Url != urlBeforeClick)
+                    {
+                        return true;
+                    }
+
+                    return d.FindElements(by).Count == 0 || d.FindElements(validationErrorBy).Count > 0;
+                });
             }
             catch (WebDriverTimeoutException)
             {
-                ((IJavaScriptExecutor)driver).ExecuteScript("arguments[0].click();", driver.FindElement(by));
+                if (driver.Url == urlBeforeClick && driver.FindElements(validationErrorBy).Count == 0)
+                {
+                    var buttons = driver.FindElements(by);
+                    if (buttons.Count > 0)
+                    {
+                        ((IJavaScriptExecutor)driver).ExecuteScript("arguments[0].click();", buttons[0]);
+                    }
+                }
             }
         }
     }
