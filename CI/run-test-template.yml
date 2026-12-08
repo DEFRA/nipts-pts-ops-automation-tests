@@ -94,78 +94,40 @@ jobs:
         cleanDestinationFolder: false
         overwriteExistingFiles: true
     
-    - powershell: |
-        function Replace-TokensInFile {
-          param([string]$Path)
-
-          $content = Get-Content -Raw -Path $Path
-          $pattern = '#\{\{\s*(?<name>[^\}]+?)\s*\}\}'
-
-          $updated = [System.Text.RegularExpressions.Regex]::Replace($content, $pattern, {
-            param($m)
-            $tokenName = $m.Groups['name'].Value.Trim()
-            $candidates = @(
-              $tokenName,
-              ($tokenName -replace '\.', '_'),
-              ($tokenName -replace ':', '__'),
-              (($tokenName -replace '\.', '_') -replace ':', '__')
-            )
-
-            foreach ($candidate in $candidates) {
-              $value = [Environment]::GetEnvironmentVariable($candidate)
-              if (-not [string]::IsNullOrWhiteSpace($value)) {
-                return $value
-              }
-            }
-
-            Write-Host "##vso[task.logissue type=warning]No variable found for token '$tokenName' in $Path"
-            return $m.Value
-          })
-
-          Set-Content -Path $Path -Value $updated -Encoding UTF8
-        }
-
-        Replace-TokensInFile -Path '$(System.DefaultWorkingDirectory)/Defra.UI.Tests/appsettings.json'
+    - task: replacetokens@6
       displayName: Replace Tokens for appsettings
+      inputs:
+        root: '$(System.DefaultWorkingDirectory)/Defra.UI.Tests'
+        sources: 'appsettings.json'
+        encoding: auto
+        addBOM: true
+        escape: json
+        missingVarLog: warn
+        missingVarAction: none
+        tokenPattern: custom
+        tokenPrefix: '#{{'
+        tokenSuffix: '}}'
+        telemetryOptout: true
 
     - powershell: |
         $jsonString = Get-Content "$(System.DefaultWorkingDirectory)/Defra.UI.Tests/appsettings.json" | Out-String
         Write-Host $jsonString
       displayName: 'Display appsettings.json'
 
-    - powershell: |
-        function Replace-TokensInFile {
-          param([string]$Path)
-
-          $content = Get-Content -Raw -Path $Path
-          $pattern = '#\{\{\s*(?<name>[^\}]+?)\s*\}\}'
-
-          $updated = [System.Text.RegularExpressions.Regex]::Replace($content, $pattern, {
-            param($m)
-            $tokenName = $m.Groups['name'].Value.Trim()
-            $candidates = @(
-              $tokenName,
-              ($tokenName -replace '\.', '_'),
-              ($tokenName -replace ':', '__'),
-              (($tokenName -replace '\.', '_') -replace ':', '__')
-            )
-
-            foreach ($candidate in $candidates) {
-              $value = [Environment]::GetEnvironmentVariable($candidate)
-              if (-not [string]::IsNullOrWhiteSpace($value)) {
-                return $value
-              }
-            }
-
-            Write-Host "##vso[task.logissue type=warning]No variable found for token '$tokenName' in $Path"
-            return $m.Value
-          })
-
-          Set-Content -Path $Path -Value $updated -Encoding UTF8
-        }
-
-        Replace-TokensInFile -Path '$(System.DefaultWorkingDirectory)/Defra.UI.Tests/power-apps-bindings.yml'
+    - task: replacetokens@6
       displayName: Replace Tokens for IDCOMS configuration file
+      inputs:
+        root: '$(System.DefaultWorkingDirectory)/Defra.UI.Tests'
+        sources: 'power-apps-bindings.yml'
+        encoding: auto
+        addBOM: true
+        escape: json
+        missingVarLog: warn
+        missingVarAction: none
+        tokenPattern: custom
+        tokenPrefix: '#{{'
+        tokenSuffix: '}}'
+        telemetryOptout: true
 
     - powershell: |
         $ymlString = Get-Content "$(System.DefaultWorkingDirectory)/Defra.UI.Tests/power-apps-bindings.yml" | Out-String
