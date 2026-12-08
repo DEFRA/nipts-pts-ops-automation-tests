@@ -30,7 +30,6 @@ namespace Defra.UI.Tests.Pages.AP.Classes
         public IWebElement lnkPetsTravelPortal => _driver.WaitForElement(By.XPath("//a[normalize-space(text())='Taking a pet from Great Britain to Northern Ireland']"), true);
         private IReadOnlyCollection<IWebElement> lblErrorMessages => _driver.WaitForElements(By.XPath("//div[@class='govuk-error-summary__body']//a"));
         private IWebElement signOut => _driver.WaitForElement(By.Id("link-sign-out"));
-        private By CookieBannerRejectBy => By.XPath("//button[contains(text(),'Reject analytics cookies')]");
         #endregion
 
         private IWebDriver _driver => _objectContainer.Resolve<IWebDriver>();
@@ -46,25 +45,9 @@ namespace Defra.UI.Tests.Pages.AP.Classes
             return PageHeading.Text.Contains("Sign in using Government Gateway");
         }
 
-        private void DismissCookieBannerIfPresent()
-        {
-            try
-            {
-                var shortWait = new WebDriverWait(_driver, TimeSpan.FromSeconds(3));
-                shortWait.Until(ExpectedConditions.ElementToBeClickable(CookieBannerRejectBy));
-                _driver.FindElement(CookieBannerRejectBy).Click();
-            }
-            catch (Exception)
-            {
-                // Cookie banner not shown, already dismissed, or confirmation banner
-                // layout differs - safe to continue either way, it's non-blocking.
-            }
-        }
-
         public bool IsSignedIn(string userName, string password)
         {
-            DismissCookieBannerIfPresent();
-            DismissCookieConfirmationIfPresent();
+            _driver.DismissCookieBannerIfPresent();
 
             UserId.SendKeys(userName);
             Password.SendKeys(password);
@@ -76,23 +59,6 @@ namespace Defra.UI.Tests.Pages.AP.Classes
             ((IJavaScriptExecutor)_driver).ExecuteScript("arguments[0].click();", signInButton);
 
             return true;
-        }
-
-        private void DismissCookieConfirmationIfPresent()
-        {
-            try
-            {
-                var hideButtons = _driver.FindElements(By.XPath("//button[contains(text(),'Hide cookie message')]"));
-                if (hideButtons.Count > 0)
-                {
-                    ((IJavaScriptExecutor)_driver).ExecuteScript("arguments[0].click();", hideButtons[0]);
-                    Thread.Sleep(500);
-                }
-            }
-            catch (Exception)
-            {
-                // Confirmation banner not present or already dismissed - safe to continue.
-            }
         }
 
         public void ClickCreateSignInDetailsLink() => CreateSignInDetails.Click();
