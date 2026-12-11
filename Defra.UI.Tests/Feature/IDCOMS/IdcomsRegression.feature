@@ -460,16 +460,21 @@ Scenario: Verify the Unique features field is empty in offline PTD application a
 Scenario: Verify the error message when the future date is entered in Microchip date field
 	When I Login to Dynamics application
 	And I Click on New to create an offline application
+	And I enter 'Date of Birth' as '09/08/2022'
+	And I enter 'Microchip Number' as 'auto'
 	And I enter 'Microchipped Date' as 'CurrentDate+4'
 	And I enter 'Pet Name' as 'Aurora'
-	Then I See the error 'The date for Microchipped Date cannot be in the future.' notification
+	And I Click on Save
+	Then I See the error 'Microchipped Date : Cannot be in the future.' notification
 
 Scenario: Verify the error message when the future date is entered in Date of birth field
 	When I Login to Dynamics application
 	And I Click on New to create an offline application
 	And I enter 'Date of Birth' as 'CurrentDate+4'
-	And I enter 'Pet Name' as 'Aurora'
-	Then I See the error 'The date for Date of Birth cannot be in the future.' notification
+    #Then an error is displayed next to the 'nipts_petdob' field that states 'Date of Birth: Cannot be in the future.'
+	When I enter 'Pet Name' as 'Aurora'
+    And I Click on Save
+	Then I See the error 'Date of Birth : Cannot be in the future.' notification
 
 Scenario: Create a New applicant Contact is and create a offline application and authorise it and check activate/Deactivate buttons is not present in SNC Subgrid and verify the error message for log decision and create a SNC for 12 Months
 	When I Login to Dynamics application
@@ -829,7 +834,7 @@ Scenario: Verify the error message for Microchip date cannot be earlier than Dat
 	And I enter 'Microchip Number' as 'auto'
 	And I enter 'Microchipped Date' as '13/10/2020'
 	And I Click on Save
-	Then I See the error 'Microchipped Date : Microchipped Date cannot be earlier than Date of Birth. Please enter a valid date.' notification
+	Then I See the error 'Microchipped Date : Cannot be earlier than Date of Birth. Please enter a valid date' notification
 	When I enter 'Microchipped Date' as '27/10/2023'
 	And I Click on Save
 	Then the status is 'Open'

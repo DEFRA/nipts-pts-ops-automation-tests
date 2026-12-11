@@ -557,7 +557,7 @@ public static class AppElements
         { "Entity_FormNotifcationBar", "//div[contains(@data-id, 'notificationWrapper')]" },
         { "Entity_FormNotifcationTypeIcon", ".//span[contains(@data-id,'Notification')]" },
         { "Entity_FormNotifcationExpandButton", ".//span[@id='notificationExpandIcon']" },
-        { "Entity_FormNotifcationFlyoutRoot", "//div[@id='__flyoutRootNode']" },
+        { "Entity_FormNotifcationFlyoutRoot", "//div[@data-id='notificationFlyout']" },
         { "Entity_FormNotifcationList", ".//ul[@data-id='notificationList']" },
 
         //Entity Header

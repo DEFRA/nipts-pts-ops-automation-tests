@@ -332,6 +332,15 @@ namespace Defra.UI.Tests.Steps.AP
             }
         }
 
+        [Then("an error is displayed next to the '(.*)' field that states '(.*)'")]
+        public void ThenAnErrorIsDisplayedNextToTheFieldThatStates(string field, string expectedText)
+        {
+            _driver.SwitchTo().DefaultContent();
+            var errorBox = _driver.FindElement(By.XPath($"//span[@data-id='{field}-error-message']"));
+
+            errorBox.Text.Should().Contain(expectedText);
+        }
+
         [Then("I cannot edit the field '(.*)'")]
         public void ThenICannotEditTheField(string fieldNames)
         {
