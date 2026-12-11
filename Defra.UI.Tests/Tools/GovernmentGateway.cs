@@ -7,6 +7,7 @@ using NUnit.Framework;
 using OpenQA.Selenium;
 using Reqnroll;
 using Reqnroll.BoDi;
+using System.Collections.Generic;
 
 namespace Defra.UI.Tests.Tools
 {
@@ -18,6 +19,7 @@ namespace Defra.UI.Tests.Tools
 
         private LoginDetails _cachedValue;
         private bool _isMethodCalled = false;
+        private readonly Dictionary<string, LoginDetails> _fileUserDetailsCache = new(StringComparer.OrdinalIgnoreCase);
 
         private ScenarioContext? _scenarioContext;
         private IObjectContainer _objectContainer;
@@ -103,18 +105,27 @@ namespace Defra.UI.Tests.Tools
 
         public LoginDetails GetUserDetailsFromFile(string checker = "")
         {
-            if (_cachedValue == null)
+            var checkerKey = checker ?? string.Empty;
+
+            lock (_lock)
             {
+                if (_fileUserDetailsCache.TryGetValue(checkerKey, out var cachedUserDetails))
+                {
+                    return cachedUserDetails;
+                }
+
                 var user = userObject?.GetUser("AP", checker);
 
-                _cachedValue = new LoginDetails
+                var loginDetails = new LoginDetails
                 {
                     GovernmentGatewayID = user?.UserName,
                     Secret = user?.Credential,
                 };
-            }
 
-            return _cachedValue;
+                _fileUserDetailsCache[checkerKey] = loginDetails;
+
+                return loginDetails;
+            }
         }
 
         public class MailAccount

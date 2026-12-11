@@ -1,6 +1,7 @@
 ﻿using Defra.UI.Tests.Pages.AP.Interfaces;
 using Defra.UI.Tests.Tools;
 using OpenQA.Selenium;
+using OpenQA.Selenium.Support.UI;
 using Reqnroll.BoDi;
 
 namespace Defra.UI.Tests.Pages.AP.Classes
@@ -35,7 +36,22 @@ namespace Defra.UI.Tests.Pages.AP.Classes
 
         public void ClickFindAddressButton()
         {
-            FindAddressButton.Click();
+            _driver.DismissCookieBannerIfPresent();
+
+            var urlBeforeClick = _driver.Url;
+            var button = _driver.FindElement(By.XPath("//button[normalize-space(text()) ='Find address']"));
+
+            ((IJavaScriptExecutor)_driver).ExecuteScript("arguments[0].click();", button);
+
+            try
+            {
+                new WebDriverWait(_driver, TimeSpan.FromSeconds(5)).Until(d => d.Url != urlBeforeClick);
+            }
+            catch (WebDriverTimeoutException)
+            {
+                var retryButton = _driver.FindElement(By.XPath("//button[normalize-space(text()) ='Find address']"));
+                ((IJavaScriptExecutor)_driver).ExecuteScript("arguments[0].click();", retryButton);
+            }
         }
 
         public void ClickManuallyAddressLink()

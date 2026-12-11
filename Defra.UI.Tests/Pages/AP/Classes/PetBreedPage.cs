@@ -3,7 +3,9 @@ using Defra.UI.Tests.HelperMethods;
 using Defra.UI.Tests.Pages.AP.Interfaces;
 using Defra.UI.Tests.Tools;
 using OpenQA.Selenium;
+using OpenQA.Selenium.Support.UI;
 using Reqnroll.BoDi;
+using SeleniumExtras.WaitHelpers;
 
 namespace Defra.UI.Tests.Pages.AP.Classes
 {
@@ -50,7 +52,8 @@ namespace Defra.UI.Tests.Pages.AP.Classes
                 drpBreedType.SendKeys(Keys.Backspace);
             }
 
-            var selectedBreed = _driver.WaitForElement(By.Id($"BreedId__option--{breedIndex}"));
+            var selectedBreed = _driver.WaitForElementCondition(
+                ExpectedConditions.ElementToBeClickable(By.Id($"BreedId__option--{breedIndex}")));
 
             var selectedBread = selectedBreed.Text;
             selectedBreed.Click();

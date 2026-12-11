@@ -1,7 +1,7 @@
 ﻿using NUnit.Framework;
 using OpenQA.Selenium;
+using OpenQA.Selenium.Support.UI;
 using System.Globalization;
-using System.Linq;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 
@@ -114,6 +114,44 @@ namespace Defra.UI.Tests.Tools
         public static void ScrollToElement(this IWebElement element, IWebDriver driver)
         {
             ((IJavaScriptExecutor)driver).ExecuteScript("arguments[0].scrollIntoView()", element);
+        }
+
+        public static void DismissCookieBannerIfPresent(this IWebDriver driver)
+        {
+            try
+            {
+                IWebElement rejectButton = null;
+
+                try
+                {
+                    rejectButton = new WebDriverWait(driver, TimeSpan.FromSeconds(3)).Until(d =>
+                    {
+                        var buttons = d.FindElements(By.XPath("//button[contains(text(),'Reject analytics cookies')] | //button[contains(text(),'Reject additional cookies')]"));
+                        return buttons.FirstOrDefault(b => b.Displayed && b.Enabled) ?? buttons.FirstOrDefault();
+                    });
+                }
+                catch (WebDriverTimeoutException)
+                {
+                    rejectButton = null;
+                }
+
+                if (rejectButton != null)
+                {
+                    ((IJavaScriptExecutor)driver).ExecuteScript("arguments[0].click();", rejectButton);
+                    Thread.Sleep(300);
+                }
+
+                var hideButtons = driver.FindElements(By.XPath("//button[contains(text(),'Hide cookie message')]"));
+                if (hideButtons.Count > 0)
+                {
+                    ((IJavaScriptExecutor)driver).ExecuteScript("arguments[0].click();", hideButtons[0]);
+                    Thread.Sleep(300);
+                }
+            }
+            catch (Exception)
+            {
+                // Banner/confirmation not present or already dismissed - safe to continue.
+            }
         }
                
         public static void AppendToLoginLog(params (string Key, string Value)[] values)
