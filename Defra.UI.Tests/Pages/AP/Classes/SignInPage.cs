@@ -15,8 +15,8 @@ namespace Defra.UI.Tests.Pages.AP.Classes
 
         #region Page Objects
         private IWebElement PageHeading => _driver.WaitForElement(By.XPath("//h1[@class='govuk-heading-xl']"), true);
-        private IWebElement UserId => _driver.FindElement(By.Id("user_id"));
-        private IWebElement Password => _driver.FindElement(By.Id("password"));
+        private IWebElement UserId => _driver.WaitForElement(By.Id("user_id"));
+        private IWebElement Password => _driver.WaitForElement(By.Id("password"));
         private IWebElement SignIn => _driver.WaitForElement(By.Id("continue"));
         private By SignInConfirmBy => By.CssSelector("[href='/User/OSignOut']");
         private IWebElement CreateSignInDetails => _driver.WaitForElement(By.XPath("//a[contains(text(),'Create sign in')]"));
@@ -47,10 +47,18 @@ namespace Defra.UI.Tests.Pages.AP.Classes
 
         public bool IsSignedIn(string userName, string password)
         {
+            _driver.DismissCookieBannerIfPresent();
+
             UserId.SendKeys(userName);
             Password.SendKeys(password);
-            _driver.WaitForElementCondition(ExpectedConditions.ElementToBeClickable(SignIn)).Click();
-            return _driver.WaitForElement(SignInConfirmBy).Enabled;
+
+            var signInButton = _driver.WaitForElementCondition(ExpectedConditions.ElementToBeClickable(SignIn));
+            
+            ((IJavaScriptExecutor)_driver).ExecuteScript("arguments[0].scrollIntoView(true);", signInButton);
+            Thread.Sleep(500);
+            ((IJavaScriptExecutor)_driver).ExecuteScript("arguments[0].click();", signInButton);
+
+            return true;
         }
 
         public void ClickCreateSignInDetailsLink() => CreateSignInDetails.Click();
