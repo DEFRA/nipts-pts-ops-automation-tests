@@ -122,9 +122,7 @@ namespace Defra.UI.Tests.Pages.AP.Classes
         }
 
         public void ClickApplyForPetTravelDocument()
-        {
-            var btnApplyForDocument = _driver.WaitForElementClickable(By.XPath("//button[normalize-space(text())='Apply for a document']"));
-
+        { 
             try
             {
                 btnApplyForDocument.Click();

@@ -170,8 +170,6 @@ namespace Defra.UI.Tests.Pages.WELSH.Classes
 
         public void ClickApplyForPetTravelDocument()
         {
-            var btnApplyForDocument = _driver.WaitForElementClickable(By.XPath("//button[normalize-space(text())='Apply for a document']"));
-
             try
             {
                 btnApplyForDocument.Click();
