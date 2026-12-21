@@ -150,9 +150,9 @@ Scenario Outline: Verify the Warning text and Checks section in Suspended PTD Se
 	And I verify Save and Continue button is not present
 Examples:
 	| Transportation | FerryRoute                    | PTDNumber | Status       | WarningText                                                                                                                 |
-	| Ferry          | Birkenhead to Belfast (Stena) | E9C42C    | Unsuccessful | This person cannot travel under the Northern Ireland Pet Travel Scheme – you should read them the suspended failure script. |
-	| Ferry          | Birkenhead to Belfast (Stena) | FA188D    | Cancelled    | This person cannot travel under the Northern Ireland Pet Travel Scheme – you should read them the suspended failure script. |
-	| Ferry          | Birkenhead to Belfast (Stena) | C1778C    | Suspended    | This person cannot travel under the Northern Ireland Pet Travel Scheme – you should read them the suspended failure script. |
+	| Ferry          | Birkenhead to Belfast (Stena) | EA17A5    | Unsuccessful | This person cannot travel under the Northern Ireland Pet Travel Scheme – you should read them the suspended failure script. |
+	| Ferry          | Birkenhead to Belfast (Stena) | B107A7    | Cancelled    | This person cannot travel under the Northern Ireland Pet Travel Scheme – you should read them the suspended failure script. |
+	| Ferry          | Birkenhead to Belfast (Stena) | D7264D    | Suspended    | This person cannot travel under the Northern Ireland Pet Travel Scheme – you should read them the suspended failure script. |
 
 Scenario Outline: Verify the Checks section is not present in PTD Search result page - SPS
 	Then I have selected '<Transportation>' radio option
