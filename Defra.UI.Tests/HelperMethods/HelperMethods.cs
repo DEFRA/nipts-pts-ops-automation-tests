@@ -60,8 +60,6 @@ namespace Defra.UI.Tests.HelperMethods
             By by = By.XPath("//button[normalize-space(text())='Continue']");
             By validationErrorBy = By.CssSelector(".govuk-error-summary, .govuk-error-message");
             var urlBeforeClick = driver.Url;
-            //var element = driver.WaitForElement(by, true);
-
             try
             {
                 var element = driver.FindElement(by);
